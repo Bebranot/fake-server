@@ -1,10 +1,10 @@
 using Content.Shared._Stub;
-using Robust.Client.Console;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Network;
 using Robust.Shared.Utility;
 using static Content.Client.Stylesheets.StylesheetHelpers;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -63,7 +63,7 @@ public sealed class StubScreen : UIScreen
     [Dependency] private readonly IConfigurationManager _cfg = default!;
     [Dependency] private readonly IUriOpener _uriOpener = default!;
     [Dependency] private readonly IClipboardManager _clipboard = default!;
-    [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
+    [Dependency] private readonly IClientNetManager _netManager = default!;
     [Dependency] private readonly IResourceCache _resourceCache = default!;
 
     private readonly PanelContainer _badgePanel;
@@ -388,7 +388,8 @@ public sealed class StubScreen : UIScreen
 
     private void OnDisconnectPressed(BaseButton.ButtonEventArgs args)
     {
-        _consoleHost.ExecuteCommand("disconnect");
+        // Disconnect directly via IClientNetManager so it works even with all console commands disabled.
+        _netManager.ClientDisconnect("Disconnected by user.");
     }
 
     private void ResetCopyButtonVisual()
