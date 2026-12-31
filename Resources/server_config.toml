@@ -72,8 +72,8 @@ rate_limit_period = 1.0
 rate_limit_count = 2
 
 [hub]
-# Set to true when ready to advertise on the SS14 hub.
-advertise = true
+# Keep false for local launches! Set to true ONLY on the production server after setting server_url.
+advertise = false
 tags = "lang:ru,region:eu_e"
 hub_urls = "https://hub.spacestation14.com/"
 # Example: ss14://your-domain.example or ss14s://your-domain.example
