@@ -29,6 +29,8 @@ public sealed class StubCCVars
 
     /// <summary>
     /// Descriptive body text displayed below the title.
+    /// Kept server-only because MsgConVars caps replicated strings at 1024 UTF-8 bytes;
+    /// the server sends the full text via <see cref="StubContentEvent"/>.
     /// </summary>
     public static readonly CVarDef<string> Body =
         CVarDef.Create(
@@ -45,7 +47,7 @@ public sealed class StubCCVars
             "Там вы можете задать различные вопросы, которые вас интересует.\n" +
             "Если хотите связаться лично:\n" +
             "Дискорд - bebranotyep.",
-            CVar.SERVER | CVar.REPLICATED);
+            CVar.SERVER);
 
     /// <summary>
     /// Discord invite URL opened by the primary button and copied to the clipboard by the copy button.

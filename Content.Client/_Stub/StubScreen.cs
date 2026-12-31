@@ -280,6 +280,37 @@ public sealed class StubScreen : UIScreen
         RefreshFromConfig();
     }
 
+    public void ApplyContent(StubContentEvent content)
+    {
+        var badge = content.BadgeText.Trim();
+        _badgePanel.Visible = !string.IsNullOrEmpty(badge);
+        _badgeLabel.Text = badge.ToUpperInvariant();
+
+        _titleLabel.SetMessage(BuildCenteredMessage(content.Title, TextPrimary));
+        _bodyLabel.SetMessage(BuildCenteredMessage(content.Body, TextBody));
+
+        _currentUrl = content.DiscordUrl.Trim();
+        var hasValidUrl = IsSafeHttpUrl(_currentUrl);
+        _urlButton.Visible = !string.IsNullOrEmpty(_currentUrl);
+        _urlButton.Text = _currentUrl;
+        _urlButton.Disabled = !hasValidUrl;
+
+        _openButton.Text = content.OpenButtonText;
+        _openButton.Disabled = !hasValidUrl;
+
+        _copyDefaultText = content.CopyButtonText;
+        _copiedFeedbackText = content.CopiedButtonText;
+        _copyButton.Disabled = string.IsNullOrEmpty(_currentUrl);
+        _copyButton.Text = _copiedTimer <= 0f ? _copyDefaultText : _copiedFeedbackText;
+
+        _disconnectButton.Visible = content.ShowDisconnectButton;
+        _disconnectButton.Text = content.DisconnectButtonText;
+
+        var footer = content.FooterText.Trim();
+        _footerLabel.Visible = !string.IsNullOrEmpty(footer);
+        _footerLabel.SetMessage(BuildCenteredMessage(footer, TextSubtle));
+    }
+
     public void RefreshFromConfig()
     {
         var badge = _cfg.GetCVar(StubCCVars.BadgeText).Trim();
