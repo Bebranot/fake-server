@@ -57,7 +57,9 @@ namespace Content.Client.Voting
         public void Initialize()
         {
             const string sound = "/Audio/Effects/voteding.ogg";
-            _voteSource = _audio.CreateAudioSource(_res.GetResource<AudioResource>(sound));
+            // _Stub: handle missing audio gracefully when Resources/Audio is stripped.
+            if (_res.TryGetResource(sound, out AudioResource? voteAudio))
+                _voteSource = _audio.CreateAudioSource(voteAudio);
 
             if (_voteSource != null)
             {
