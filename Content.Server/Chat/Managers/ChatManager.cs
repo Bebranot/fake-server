@@ -256,6 +256,13 @@ private ISawmill? _sawmill = default!;
     /// <param name="type">The type of message.</param>
     public void TrySendOOCMessage(ICommonSession player, string message, OOCChatType type)
     {
+        // _Stub: Block all OOC/Admin chat messages on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+        {
+            Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "chat-ooc");
+            return;
+        }
+
         if (HandleRateLimit(player) != RateLimitStatus.Allowed)
             return;
 

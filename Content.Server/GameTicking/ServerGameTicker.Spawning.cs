@@ -61,6 +61,10 @@ namespace Content.Server.GameTicking
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force)
         {
+            // _Stub: Never spawn players on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+                return;
+
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
@@ -160,6 +164,13 @@ namespace Content.Server.GameTicking
             bool lateJoin = true,
             bool silent = false)
         {
+            // _Stub: Block player spawning on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "spawn");
+                return;
+            }
+
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
                 return;
@@ -363,6 +374,13 @@ namespace Content.Server.GameTicking
 
         public void Respawn(ICommonSession player)
         {
+            // _Stub: Block respawning on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "respawn");
+                return;
+            }
+
             Mind.WipeMind(player);
             Admin.Add(LogType.Respawn, LogImpact.Medium, $"Player {player} was respawned.");
 
@@ -375,6 +393,13 @@ namespace Content.Server.GameTicking
         /// <inheritdoc/>
         public override void MakeJoinGame(ICommonSession player, EntityUid station, string? jobId = null, bool silent = false)
         {
+            // _Stub: Block joining the game on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "join-game");
+                return;
+            }
+
             if (!_playerGameStatuses.ContainsKey(player.UserId))
                 return;
 
@@ -389,6 +414,13 @@ namespace Content.Server.GameTicking
         /// </summary>
         public void JoinAsObserver(ICommonSession player)
         {
+            // _Stub: Block observing on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "observe");
+                return;
+            }
+
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
                 return;
@@ -403,6 +435,10 @@ namespace Content.Server.GameTicking
         /// </summary>
         public void SpawnObserver(ICommonSession player)
         {
+            // _Stub: Block observer spawning on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+                return;
+
             if (DummyTicker)
                 return;
 

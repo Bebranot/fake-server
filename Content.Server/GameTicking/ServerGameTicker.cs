@@ -82,10 +82,7 @@ namespace Content.Server.GameTicking
             DebugTools.Assert(_initialized);
             DebugTools.Assert(!_postInitialized);
 
-            // We restart the round now that entities are initialized and prototypes have been loaded.
-            if (!DummyTicker)
-                RestartRound();
-
+            // _Stub: Never auto-start rounds or create maps on server boot.
             _postInitialized = true;
         }
 
@@ -107,8 +104,7 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
             base.Update(frameTime);
-            UpdateRoundFlow(frameTime);
-            UpdateGameRules();
+            // _Stub: Do not tick round flow or game rules on the hub stub server.
         }
 
         public static int GetRoundId(IEntitySystemManager esm)

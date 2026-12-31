@@ -1168,7 +1168,8 @@ namespace Content.Server.Database
             Func<SqliteConnection> getConnection;
 
             var configPreferencesDbPath = _cfg.GetCVar(CCVars.DatabaseSqliteDbPath);
-            inMemory = _res.UserData.RootDir == null;
+            // _Stub: Treat ":memory:" as in-memory SQLite so no database file is written to disk.
+            inMemory = _res.UserData.RootDir == null || configPreferencesDbPath == ":memory:";
 
             if (!inMemory)
             {

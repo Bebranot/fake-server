@@ -83,6 +83,13 @@ namespace Content.Server.Voting.Managers
             var sender = message.MsgChannel;
             var session = _playerManager.GetSessionByChannel(sender);
 
+            // _Stub: Block vote menu requests and guard against flooding.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(session, "vote-menu");
+                return;
+            }
+
             _adminLogger.Add(LogType.Vote, LogImpact.Low, $"{session} opened vote menu");
         }
 
@@ -215,6 +222,19 @@ namespace Content.Server.Voting.Managers
 
         public IVoteHandle CreateVote(VoteOptions options)
         {
+            // _Stub: Block creating votes on the hub stub server and return an inert finished handle.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(options.InitiatorPlayer, "vote-create");
+                var now = _timing.RealTime;
+                var stubReg = new VoteReg(0, Array.Empty<VoteEntry>(), options.Title, options.InitiatorText,
+                    options.InitiatorPlayer, now, now, options.VoterEligibility, false, options.TargetEntity)
+                {
+                    Finished = true
+                };
+                return new VoteHandle(this, stubReg);
+            }
+
             var id = _nextVoteId++;
 
             var entries = options.Options.Select(o => new VoteEntry(o.data, o.text)).ToArray();
@@ -345,6 +365,10 @@ namespace Content.Server.Voting.Managers
         {
             isAdmin = false;
             timeSpan = default;
+
+            // _Stub: Voting is permanently disabled on the hub stub server.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+                return false;
 
             // Admins can always call votes.
             if (_adminMgr.HasAdminFlag(initiator, AdminFlags.Moderator))

@@ -534,6 +534,13 @@ namespace Content.Server.Administration.Managers
 
         public bool CanCommand(ICommonSession session, string cmdName)
         {
+            // _Stub: Deny all console commands for non-host remote players.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(session, "command");
+                return false;
+            }
+
             if (_commandPermissions.AnyCommands.Contains(cmdName))
             {
                 // Anybody can use this command.
@@ -570,6 +577,14 @@ namespace Content.Server.Administration.Managers
             {
                 error = null;
                 return true; // Server console.
+            }
+
+            // _Stub: Deny all Toolshed commands for non-host remote players.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(user, "toolshed-command");
+                error = new NoPermissionError(command);
+                return false;
             }
 
             var name = command.Cmd.Name;
@@ -635,27 +650,32 @@ namespace Content.Server.Administration.Managers
 
         public bool CanViewVar(ICommonSession session)
         {
-            return CanCommand(session, "vv");
+            // _Stub: Disabled on hub stub server.
+            return false;
         }
 
         public bool CanAdminPlace(ICommonSession session)
         {
-            return GetAdminData(session)?.CanAdminPlace() ?? false;
+            // _Stub: Disabled on hub stub server.
+            return false;
         }
 
         public bool CanScript(ICommonSession session)
         {
-            return GetAdminData(session)?.CanScript() ?? false;
+            // _Stub: Disabled on hub stub server.
+            return false;
         }
 
         public bool CanAdminMenu(ICommonSession session)
         {
-            return GetAdminData(session)?.CanAdminMenu() ?? false;
+            // _Stub: Disabled on hub stub server.
+            return false;
         }
 
         public bool CanAdminReloadPrototypes(ICommonSession session)
         {
-            return GetAdminData(session)?.CanAdminReloadPrototypes() ?? false;
+            // _Stub: Disabled on hub stub server.
+            return false;
         }
 
         private void SendPermsChangedEvent(ICommonSession session)

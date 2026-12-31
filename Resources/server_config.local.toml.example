@@ -1,0 +1,57 @@
+# Local Testing Override Example for Hub Stub Server
+# Copy to server_config.local.toml and launch with:
+#   dotnet run --project Content.Server -- --config-file Resources/server_config.local.toml
+#
+# WARNING: Never use auth.mode = 0 on a public hub-advertised server.
+
+[auth]
+# Disable SS14 auth for local loopback testing only.
+mode = 0
+allowlocal = true
+
+[net]
+port = 1212
+max_connections = 16
+
+[game]
+hostname = "[LOCAL] Stub Server Test"
+desc = "Local test instance of the hub stub server."
+soft_max_players = 16
+lobbyenabled = true
+
+[hub]
+advertise = false
+
+[console]
+loginlocal = false
+login_host_user = ""
+
+[vote]
+enabled = false
+
+[ooc]
+enabled = false
+
+[looc]
+enabled = false
+
+[database]
+engine = "sqlite"
+sqlite_dbpath = ":memory:"
+
+[log]
+level = 1
+enabled = false
+
+[stub]
+enabled = true
+badge_text = "DISCORD HUB"
+title = "REPLACE_ME: Server Title"
+body = "REPLACE_ME: Join our Discord community using the button below for announcements, live server status, and connection details."
+discord_url = "https://discord.gg/REPLACE_ME"
+open_button_text = "Open Discord"
+copy_button_text = "Copy Link"
+copied_button_text = "Copied!"
+show_disconnect_button = true
+disconnect_button_text = "Disconnect"
+footer_text = "Keep this window open or check Discord for the latest updates."

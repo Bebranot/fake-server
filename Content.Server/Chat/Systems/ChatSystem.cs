@@ -149,6 +149,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
+        // _Stub: Block all IC chat messages (say/whisper/me/radio) on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+        {
+            Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "chat-ic");
+            return;
+        }
+
         if (HasComp<GhostComponent>(source))
         {
             // Ghosts can only send dead chat messages, so we'll forward it to InGame OOC.
@@ -243,6 +250,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null
         )
     {
+        // _Stub: Block all in-game OOC/LOOC/dead chat messages on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+        {
+            Content.Server._Stub.StubServerGuard.RecordBlockedAction(player, "chat-looc");
+            return;
+        }
+
         if (!CanSendInGame(message, shell, player))
             return;
 

@@ -25,7 +25,7 @@ namespace Content.Server.GameTicking
             _playerManager.PlayerStatusChanged += PlayerStatusChanged;
         }
 
-        private async void PlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+        private void PlayerStatusChanged(object? sender, SessionStatusEventArgs args)
         {
             var session = args.Session;
 
@@ -43,9 +43,7 @@ namespace Content.Server.GameTicking
             {
                 case SessionStatus.Connected:
                 {
-                    AddPlayerToDb(args.Session.UserId.UserId);
-
-                    // Always make sure the client has player data.
+                    // _Stub: Skip DB writes, countdown start, and admin join sounds; keep session joining lobby for hub player count.
                     if (session.Data.ContentDataUncast == null)
                     {
                         var data = new ContentPlayerData(session.UserId, args.Session.Name);
@@ -53,74 +51,16 @@ namespace Content.Server.GameTicking
                         session.Data.ContentDataUncast = data;
                     }
 
-                    // Make the player actually join the game.
-                    // timer time must be > tick length
                     Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
-
-                    var record = await _db.GetPlayerRecordByUserId(args.Session.UserId);
-                    var firstConnection = record != null &&
-                                          Math.Abs((record.FirstSeenTime - record.LastSeenTime).TotalMinutes) < 1;
-
-                    _chatManager.SendAdminAnnouncement(firstConnection
-                        ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
-                        : Loc.GetString("player-join-message", ("name", args.Session.Name)));
-
                     RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
-
-                    if (firstConnection && Cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
-                        Audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg"),
-                            Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), false,
-                            audioParams: new AudioParams { Volume = -5f });
-
-                    if (LobbyEnabled && _roundStartCountdownHasNotStartedYetDueToNoPlayers)
-                    {
-                        _roundStartCountdownHasNotStartedYetDueToNoPlayers = false;
-                        _roundStartTime = Timing.CurTime + LobbyDuration;
-                    }
-
                     break;
                 }
 
                 case SessionStatus.InGame:
                 {
                     _userDb.ClientConnected(session);
-
-                    if (mind == null)
-                    {
-                        if (LobbyEnabled)
-                            PlayerJoinLobby(session);
-                        else
-                            SpawnWaitDb();
-
-                        Admin.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
-                        break;
-                    }
-
-                    if (mind.CurrentEntity == null || Deleted(mind.CurrentEntity))
-                    {
-                        DebugTools.Assert(mind.CurrentEntity == null, "a mind's current entity was deleted without updating the mind");
-
-                        // This player is joining the game with an existing mind, but the mind has no entity.
-                        // Their entity was probably deleted sometime while they were disconnected, or they were an observer.
-                        // Instead of allowing them to spawn in, we will dump and their existing mind in an observer ghost.
-                        SpawnObserverWaitDb();
-                    }
-                    else
-                    {
-                        if (_playerManager.SetAttachedEntity(session, mind.CurrentEntity))
-                        {
-                            PlayerJoinGame(session);
-                        }
-                        else
-                        {
-                            Log.Error(
-                                $"Failed to attach player {session} with mind {ToPrettyString(mindId)} to its current entity {ToPrettyString(mind.CurrentEntity)}");
-                            SpawnObserverWaitDb();
-                        }
-                    }
-
-                    Admin.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
-
+                    // _Stub: Keep connected players strictly in lobby; never spawn bodies or observers.
+                    PlayerJoinLobby(session);
                     break;
                 }
 
@@ -140,46 +80,6 @@ namespace Content.Server.GameTicking
             }
             //When the status of a player changes, update the server info text
             UpdateInfoText();
-
-            async void SpawnWaitDb()
-            {
-                try
-                {
-                    await _userDb.WaitLoadComplete(session);
-                }
-                catch (OperationCanceledException)
-                {
-                    // Bail, user must've disconnected or something.
-                    Log.Debug($"Database load cancelled while waiting to spawn {session}");
-                    return;
-                }
-
-                SpawnPlayer(session, EntityUid.Invalid);
-            }
-
-            async void SpawnObserverWaitDb()
-            {
-                try
-                {
-                    await _userDb.WaitLoadComplete(session);
-                }
-                catch (OperationCanceledException)
-                {
-                    // Bail, user must've disconnected or something.
-                    Log.Debug($"Database load cancelled while waiting to spawn {session}");
-                    return;
-                }
-
-                JoinAsObserver(session);
-            }
-
-            async void AddPlayerToDb(Guid id)
-            {
-                if (RoundId != 0 && RunLevel != GameRunLevel.PreRoundLobby)
-                {
-                    await _db.AddRoundPlayers(RoundId, id);
-                }
-            }
         }
 
         public HumanoidCharacterProfile GetPlayerProfile(ICommonSession p)
@@ -189,6 +89,13 @@ namespace Content.Server.GameTicking
 
         public override void PlayerJoinGame(ICommonSession session, bool silent = false)
         {
+            // _Stub: Block joining gameplay from any code path.
+            if (Content.Server._Stub.StubServerGuard.Enabled)
+            {
+                Content.Server._Stub.StubServerGuard.RecordBlockedAction(session, "join-game");
+                return;
+            }
+
             if (!silent)
                 _chatManager.DispatchServerMessage(session, Loc.GetString("game-ticker-player-join-game-message"));
 
@@ -211,8 +118,8 @@ namespace Content.Server.GameTicking
 
         private void PlayerJoinLobby(ICommonSession session)
         {
-            _playerGameStatuses[session.UserId] = LobbyEnabled ? PlayerGameStatus.NotReadyToPlay : PlayerGameStatus.ReadyToPlay;
-            _db.AddRoundPlayers(RoundId, session.UserId);
+            _playerGameStatuses[session.UserId] = PlayerGameStatus.NotReadyToPlay;
+            // _Stub: Do not write round players to DB on the hub stub server.
 
             var client = session.Channel;
             RaiseNetworkEvent(new TickerJoinLobbyEvent(), client);

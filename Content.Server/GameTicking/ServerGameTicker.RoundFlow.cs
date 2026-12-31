@@ -79,46 +79,8 @@ public sealed partial class ServerGameTicker
     /// </remarks>
     private void LoadMaps()
     {
-        if (Map.MapExists(DefaultMap))
-            return;
-
-        AddGamePresetRules();
-
-        var maps = new List<GameMapPrototype>();
-
-        var mainStationMap = _gameMapManager.EnsureMapAndQueue();
-
-        maps.Add(mainStationMap);
-
-        if (CurrentPreset?.MapPool != null &&
-            ProtoMan.TryIndex(CurrentPreset.MapPool, out var pool) &&
-            !pool.Maps.Contains(mainStationMap.ID))
-        {
-            var msg = Loc.GetString("game-ticker-start-round-invalid-map",
-                ("map", mainStationMap.MapName),
-                ("mode", Loc.GetString(CurrentPreset.ModeTitle)));
-            Log.Debug(msg);
-            SendServerMessage(msg);
-        }
-
-        // Let game rules dictate what maps we should load.
-        RaiseLocalEvent(new LoadingMapsEvent(maps));
-
-        if (maps.Count == 0)
-        {
-            Map.CreateMap(out var mapId, runMapInit: false);
-            DefaultMap = mapId;
-            return;
-        }
-
-        for (var i = 0; i < maps.Count; i++)
-        {
-            LoadGameMap(maps[i], out var mapId);
-            DebugTools.Assert(!Map.IsInitialized(mapId));
-
-            if (i == 0)
-                DefaultMap = mapId;
-        }
+        // _Stub: Never load game maps or stations.
+        return;
     }
 
     public PreGameMapLoad RaisePreLoad(
@@ -149,6 +111,13 @@ public sealed partial class ServerGameTicker
         Vector2? offset = null,
         Angle? rot = null)
     {
+        // _Stub: Never load game maps.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+        {
+            mapId = MapId.Nullspace;
+            return Array.Empty<EntityUid>();
+        }
+
         var ev = RaisePreLoad(proto, options, offset, rot);
 
         if (ev.GameMap.IsGrid)
@@ -199,6 +168,10 @@ public sealed partial class ServerGameTicker
         Vector2? offset = null,
         Angle? rot = null)
     {
+        // _Stub: Never load game maps with explicit MapId.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+            return Array.Empty<EntityUid>();
+
         var ev = RaisePreLoad(proto, opts, offset, rot);
 
         if (ev.GameMap.IsGrid)
@@ -249,6 +222,10 @@ public sealed partial class ServerGameTicker
         Vector2? offset = null,
         Angle? rot = null)
     {
+        // _Stub: Never merge game maps.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+            return Array.Empty<EntityUid>();
+
         // TODO MAP LOADING use a new event?
         // This is quite different from the other methods, which will actually create a **new** map.
         var ev = RaisePreLoad(proto, opts, offset, rot);
@@ -307,6 +284,9 @@ public sealed partial class ServerGameTicker
 
     public void StartRound(bool force = false)
     {
+        // _Stub: Rounds are permanently disabled on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+            return;
 #if EXCEPTION_TOLERANCE
             try
             {
@@ -444,6 +424,10 @@ public sealed partial class ServerGameTicker
 
     public override void EndRound(string text = "")
     {
+        // _Stub: Never run round-end logic on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+            return;
+
         // If this game ticker is a dummy, do nothing!
         if (DummyTicker)
             return;
@@ -609,6 +593,10 @@ public sealed partial class ServerGameTicker
 
     public override void RestartRound()
     {
+        // _Stub: Never restart rounds or create maps on the hub stub server.
+        if (Content.Server._Stub.StubServerGuard.Enabled)
+            return;
+
         // If this game ticker is a dummy, do nothing!
         if (DummyTicker)
             return;

@@ -1,0 +1,120 @@
+# Space Station 14 Hub Stub Server Configuration (Production)
+# No PostgreSQL, no maps, no gameplay, no chat, no voting, no player console commands.
+# For local testing without SS14 auth, copy Resources/server_config.local.toml.example or set auth.mode = 0.
+
+[auth]
+# 1 = Required (Space Wizards hub production default; verifies SS14 accounts).
+# For local testing only, set mode = 0 (no authentication).
+mode = 1
+allowlocal = false
+
+[net]
+tickrate = 15
+port = 1212
+upnp = false
+max_connections = 512
+lidgren_log_rate_limit_burst = 10
+lidgren_log_rate_limit_window = 5.0
+
+[game]
+hostname = "REPLACE_ME: Server Title"
+desc = "REPLACE_ME: Join our Discord for live server status and connection details."
+soft_max_players = 500
+lobbyenabled = true
+lobbyduration = 86400
+role_timers = false
+ipintel_enabled = false
+
+[server]
+id = "stub_server_replace_me"
+
+[events]
+enabled = false
+
+[shuttle]
+emergency_early_launch_allowed = false
+auto_call_time = 0
+
+[console]
+# Keep loginlocal disabled in production so nobody is auto-elevated to admin.
+loginlocal = false
+login_host_user = ""
+
+[whitelist]
+enabled = false
+
+[vote]
+enabled = false
+
+[ooc]
+enabled = false
+enable_during_round = false
+enabled_admin = false
+
+[looc]
+enabled = false
+enabled_dead = false
+enabled_crit = false
+enabled_admin = false
+
+[chat]
+motd = ""
+rate_limit_period = 2.0
+rate_limit_count = 3
+rate_limit_announce_admins_delay = 60
+
+[ahelp]
+rate_limit_period = 2.0
+rate_limit_count = 2
+
+[interaction]
+rate_limit_period = 1.0
+rate_limit_count = 2
+
+[hub]
+# Set to true when ready to advertise on the SS14 hub.
+advertise = true
+tags = "lang:ru,region:eu_e"
+hub_urls = "https://hub.spacestation14.com/"
+# Example: ss14://your-domain.example or ss14s://your-domain.example
+server_url = ""
+
+[status]
+max_connections = 10
+# Optional override if behind a reverse proxy (e.g. udp://your-domain.example:1212)
+connectaddress = ""
+
+[infolinks]
+discord = "https://discord.gg/REPLACE_ME"
+forum = ""
+github = ""
+website = ""
+wiki = ""
+patreon = ""
+bug_report = ""
+appeal = ""
+telegram = ""
+
+[database]
+# Uses in-memory SQLite (see // _Stub hook in ServerDbManager.cs). No PostgreSQL or disk DB file required.
+engine = "sqlite"
+sqlite_dbpath = ":memory:"
+sqlite_delay = 0
+sqlite_concurrency = 1
+
+[log]
+level = 2
+enabled = false
+
+[stub]
+enabled = true
+badge_text = "DISCORD HUB"
+title = "REPLACE_ME: Server Title"
+body = "REPLACE_ME: Join our Discord community using the button below for announcements, live server status, and connection details."
+discord_url = "https://discord.gg/REPLACE_ME"
+open_button_text = "Open Discord"
+copy_button_text = "Copy Link"
+copied_button_text = "Copied!"
+show_disconnect_button = true
+disconnect_button_text = "Disconnect"
+footer_text = "Keep this window open or check Discord for the latest updates."
