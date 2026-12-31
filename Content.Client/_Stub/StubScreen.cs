@@ -369,8 +369,11 @@ public sealed class StubScreen : UIScreen
 
     private static bool IsSafeHttpUrl(string url)
     {
-        return Uri.TryCreate(url, UriKind.Absolute, out var uri)
-               && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+        if (string.IsNullOrWhiteSpace(url))
+            return false;
+
+        return url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+               || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
     }
 
     private static FormattedMessage BuildCenteredMessage(string text, Color color)
