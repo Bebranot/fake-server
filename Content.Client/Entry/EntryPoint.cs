@@ -1,3 +1,5 @@
+using Content.Client._Stub;
+using Content.Shared._Stub;
 using Content.Client.Administration.Managers;
 using Content.Client.Changelog;
 using Content.Client.Chat.Managers;
@@ -177,7 +179,25 @@ namespace Content.Client.Entry
                     SwitchToDefaultState(args.OldLevel == ClientRunLevel.Connected ||
                                          args.OldLevel == ClientRunLevel.InGame);
                 }
+                // _Stub: route connected clients immediately to the locked hub stub screen.
+                else if (args.NewLevel is ClientRunLevel.Connected or ClientRunLevel.InGame
+                         && _configManager.GetCVar(StubCCVars.Enabled)
+                         && _stateManager.CurrentState is not StubState)
+                {
+                    _stateManager.RequestStateChange<StubState>();
+                }
             };
+
+            // _Stub: lock client if stub.enabled replicates as true after connection.
+            _configManager.OnValueChanged(StubCCVars.Enabled, enabled =>
+            {
+                if (enabled
+                    && _baseClient.RunLevel is ClientRunLevel.Connected or ClientRunLevel.InGame
+                    && _stateManager.CurrentState is not StubState)
+                {
+                    _stateManager.RequestStateChange<StubState>();
+                }
+            });
 
             // Disable engine-default viewport since we use our own custom viewport control.
             _userInterfaceManager.MainViewport.Visible = false;

@@ -1,4 +1,7 @@
 using System.Numerics;
+using Content.Client._Stub;
+using Content.Shared._Stub;
+using Robust.Shared.Configuration;
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
@@ -23,6 +26,7 @@ namespace Content.Client.GameTicking;
 [UsedImplicitly]
 public sealed partial class ClientGameTicker : GameTicker
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IClyde _clyde = default!;
@@ -136,6 +140,13 @@ public sealed partial class ClientGameTicker : GameTicker
     [SubscribeNetworkEvent]
     private void JoinLobby(TickerJoinLobbyEvent message)
     {
+        // _Stub: keep players on StubState instead of opening the lobby.
+        if (_cfg.GetCVar(StubCCVars.Enabled))
+        {
+            _stateManager.RequestStateChange<StubState>();
+            return;
+        }
+
         _stateManager.RequestStateChange<LobbyState>();
     }
 
@@ -169,6 +180,13 @@ public sealed partial class ClientGameTicker : GameTicker
     [SubscribeNetworkEvent]
     private void JoinGame(TickerJoinGameEvent message)
     {
+        // _Stub: keep players on StubState instead of entering gameplay.
+        if (_cfg.GetCVar(StubCCVars.Enabled))
+        {
+            _stateManager.RequestStateChange<StubState>();
+            return;
+        }
+
         _stateManager.RequestStateChange<GameplayState>();
     }
 
@@ -182,6 +200,12 @@ public sealed partial class ClientGameTicker : GameTicker
     [SubscribeNetworkEvent]
     private void RoundEnd(RoundEndMessageEvent message)
     {
+        // _Stub: suppress round-end summary popups while hub stub is active.
+        if (_cfg.GetCVar(StubCCVars.Enabled))
+        {
+            return;
+        }
+
         // Force an update in the event of this song being the same as the last.
         RestartSound = message.RestartSound;
 
