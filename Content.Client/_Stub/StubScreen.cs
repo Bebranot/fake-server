@@ -55,6 +55,7 @@ public sealed class StubScreen : UIScreen
     private const string ClassSecondaryBtn = "stub-secondary-btn";
     private const string ClassCopiedBtn = "stub-copied-btn";
     private const string ClassDisconnectBtn = "stub-disconnect-btn";
+    private const string ClassUrlLinkBtn = "stub-url-link-btn";
     private const string ClassTitleText = "stub-title-text";
     private const string ClassBodyText = "stub-body-text";
     private const string ClassFooterText = "stub-footer-text";
@@ -69,8 +70,7 @@ public sealed class StubScreen : UIScreen
     private readonly Label _badgeLabel;
     private readonly RichTextLabel _titleLabel;
     private readonly RichTextLabel _bodyLabel;
-    private readonly PanelContainer _urlPanel;
-    private readonly Label _urlLabel;
+    private readonly Button _urlButton;
     private readonly Button _openButton;
     private readonly Button _copyButton;
     private readonly Button _disconnectButton;
@@ -101,7 +101,7 @@ public sealed class StubScreen : UIScreen
         var fontButtonSmall = new VectorFont(fontRegularRes, 12);
         var fontFooter = new VectorFont(fontRegularRes, 11);
 
-        Stylesheet = BuildStylesheet(fontButton, fontButtonSmall, fontTitle, fontBody, fontFooter);
+        Stylesheet = BuildStylesheet(fontButton, fontButtonSmall, fontUrl, fontTitle, fontBody, fontFooter);
 
         // Full-viewport backdrop blocking all pointer input to anything underneath.
         var backdrop = new PanelContainer
@@ -129,7 +129,7 @@ public sealed class StubScreen : UIScreen
             HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
             MinWidth = 340,
-            MaxWidth = 540,
+            MaxWidth = 660,
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = BgCard,
@@ -213,33 +213,17 @@ public sealed class StubScreen : UIScreen
         };
         content.AddChild(_bodyLabel);
 
-        // Read-only URL preview strip.
-        _urlLabel = new Label
-        {
-            FontOverride = fontUrl,
-            FontColorOverride = TextMuted,
-            Align = Label.AlignMode.Center,
-            ClipText = true,
-            HorizontalExpand = true,
-        };
-
-        _urlPanel = new PanelContainer
+        // Clickable URL link button (opens invite in system browser).
+        _urlButton = new Button
         {
             HorizontalExpand = true,
+            MinHeight = 38,
             Margin = new Thickness(0, 4, 0, 2),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = BgUrlBox,
-                BorderColor = BorderSubtle,
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 14,
-                ContentMarginRightOverride = 14,
-                ContentMarginTopOverride = 10,
-                ContentMarginBottomOverride = 10,
-            },
-            Children = { _urlLabel },
+            TextAlign = Label.AlignMode.Center,
+            StyleClasses = { ClassUrlLinkBtn },
         };
-        content.AddChild(_urlPanel);
+        _urlButton.OnPressed += OnOpenPressed;
+        content.AddChild(_urlButton);
 
         // Action buttons.
         var actionsRow = new BoxContainer
@@ -310,8 +294,9 @@ public sealed class StubScreen : UIScreen
 
         _currentUrl = _cfg.GetCVar(StubCCVars.DiscordUrl).Trim();
         var hasValidUrl = IsSafeHttpUrl(_currentUrl);
-        _urlPanel.Visible = !string.IsNullOrEmpty(_currentUrl);
-        _urlLabel.Text = _currentUrl;
+        _urlButton.Visible = !string.IsNullOrEmpty(_currentUrl);
+        _urlButton.Text = _currentUrl;
+        _urlButton.Disabled = !hasValidUrl;
 
         _openButton.Text = _cfg.GetCVar(StubCCVars.OpenButtonText);
         _openButton.Disabled = !hasValidUrl;
@@ -400,6 +385,7 @@ public sealed class StubScreen : UIScreen
     private static Stylesheet BuildStylesheet(
         Font buttonFont,
         Font smallButtonFont,
+        Font urlFont,
         Font titleFont,
         Font bodyFont,
         Font footerFont)
@@ -418,6 +404,10 @@ public sealed class StubScreen : UIScreen
         var copiedHover = MakeButtonBox(CopiedHover, CopiedBorder, 1, 18, 10);
         var copiedPressed = MakeButtonBox(CopiedBg, CopiedBorder, 1, 18, 10);
 
+        var urlNormal = MakeButtonBox(BgUrlBox, BorderSubtle, 1, 14, 10);
+        var urlHover = MakeButtonBox(SecondaryBg, AccentBase, 1, 14, 10);
+        var urlPressed = MakeButtonBox(SecondaryPressed, AccentPressed, 1, 14, 10);
+
         var ghostNormal = MakeButtonBox(Color.Transparent, BorderSubtle, 1, 14, 6);
         var ghostHover = MakeButtonBox(GhostHover, SecondaryBorder, 1, 14, 6);
         var ghostPressed = MakeButtonBox(GhostPressed, SecondaryBorder, 1, 14, 6);
@@ -428,6 +418,13 @@ public sealed class StubScreen : UIScreen
             E<RichTextLabel>().Class(ClassTitleText).Font(titleFont).Prop(nameof(RichTextLabel.LineHeightScale), 1.2f),
             E<RichTextLabel>().Class(ClassBodyText).Font(bodyFont).Prop(nameof(RichTextLabel.LineHeightScale), 1.35f),
             E<RichTextLabel>().Class(ClassFooterText).Font(footerFont).Prop(nameof(RichTextLabel.LineHeightScale), 1.25f),
+
+            // Clickable Discord URL strip.
+            E<ContainerButton>().Class(ClassUrlLinkBtn).PseudoNormal().Box(urlNormal),
+            E<ContainerButton>().Class(ClassUrlLinkBtn).PseudoHovered().Box(urlHover),
+            E<ContainerButton>().Class(ClassUrlLinkBtn).PseudoPressed().Box(urlPressed),
+            E<ContainerButton>().Class(ClassUrlLinkBtn).PseudoDisabled().Box(urlNormal),
+            E<ContainerButton>().Class(ClassUrlLinkBtn).ParentOf(E<Label>()).Font(urlFont).FontColor(BadgeText),
 
             // Primary (Open Discord) button.
             E<ContainerButton>().Class(ClassPrimaryBtn).PseudoNormal().Box(primaryNormal),

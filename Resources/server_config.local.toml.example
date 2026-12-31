@@ -45,13 +45,26 @@ enabled = false
 
 [stub]
 enabled = true
-badge_text = "DISCORD HUB"
-title = "REPLACE_ME: Server Title"
-body = "REPLACE_ME: Join our Discord community using the button below for announcements, live server status, and connection details."
-discord_url = "https://discord.gg/REPLACE_ME"
-open_button_text = "Open Discord"
-copy_button_text = "Copy Link"
-copied_button_text = "Copied!"
+badge_text = "LOCALDUTY • DISCORD"
+title = "Прочтите!"
+body = """
+Данный сервер не является игровым или основным.
+LocalDuty - локальный проект, и он запускается на компьютере у одного человека.
+В этом и был замысел проекта.
+У меня нету какой-либо цели. Я просто веду локалку так, как захочу. Добавляю то, что хочу, и провожу раунды так, как захочу.
+Разумеется я прислушиваюсь к мнению и желанию игроков.
+Я беру контент из других сборок, аудио-файлы из разных игр или источников, дабы реализовать то или иное.
+Я использую нейросеть, как инструмент.
+
+На сервере достаточно контента для изучения, но за основу стоит Adventure Time.
+Если вас заинтересовало, перейдите по ссылке.
+Там вы можете задать различные вопросы, которые вас интересует.
+Если хотите связаться лично:
+Дискорд - bebranotyep."""
+discord_url = "https://discord.gg/nPrxW7Yb6b"
+open_button_text = "Открыть Discord"
+copy_button_text = "Скопировать ссылку"
+copied_button_text = "Скопировано!"
 show_disconnect_button = true
-disconnect_button_text = "Disconnect"
-footer_text = "Keep this window open or check Discord for the latest updates."
+disconnect_button_text = "Отключиться"
+footer_text = "Нажмите на ссылку или кнопку ниже, чтобы открыть Discord в браузере."

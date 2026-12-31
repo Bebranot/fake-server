@@ -19,13 +19,13 @@ public sealed class StubCCVars
     /// Small eyebrow badge displayed above the main card title.
     /// </summary>
     public static readonly CVarDef<string> BadgeText =
-        CVarDef.Create("stub.badge_text", "DISCORD HUB", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.badge_text", "LOCALDUTY • DISCORD", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Primary heading displayed on the stub card.
     /// </summary>
     public static readonly CVarDef<string> Title =
-        CVarDef.Create("stub.title", "REPLACE_ME: Server Title", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.title", "Прочтите!", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Descriptive body text displayed below the title.
@@ -33,32 +33,43 @@ public sealed class StubCCVars
     public static readonly CVarDef<string> Body =
         CVarDef.Create(
             "stub.body",
-            "REPLACE_ME: Join our Discord community using the button below for announcements, live server status, and connection details.",
+            "Данный сервер не является игровым или основным.\n" +
+            "LocalDuty - локальный проект, и он запускается на компьютере у одного человека.\n" +
+            "В этом и был замысел проекта.\n" +
+            "У меня нету какой-либо цели. Я просто веду локалку так, как захочу. Добавляю то, что хочу, и провожу раунды так, как захочу.\n" +
+            "Разумеется я прислушиваюсь к мнению и желанию игроков.\n" +
+            "Я беру контент из других сборок, аудио-файлы из разных игр или источников, дабы реализовать то или иное.\n" +
+            "Я использую нейросеть, как инструмент.\n\n" +
+            "На сервере достаточно контента для изучения, но за основу стоит Adventure Time.\n" +
+            "Если вас заинтересовало, перейдите по ссылке.\n" +
+            "Там вы можете задать различные вопросы, которые вас интересует.\n" +
+            "Если хотите связаться лично:\n" +
+            "Дискорд - bebranotyep.",
             CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Discord invite URL opened by the primary button and copied to the clipboard by the copy button.
     /// </summary>
     public static readonly CVarDef<string> DiscordUrl =
-        CVarDef.Create("stub.discord_url", "https://discord.gg/REPLACE_ME", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.discord_url", "https://discord.gg/nPrxW7Yb6b", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Label text for the primary "Open Discord" button.
     /// </summary>
     public static readonly CVarDef<string> OpenButtonText =
-        CVarDef.Create("stub.open_button_text", "Open Discord", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.open_button_text", "Открыть Discord", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Label text for the secondary "Copy Link" button.
     /// </summary>
     public static readonly CVarDef<string> CopyButtonText =
-        CVarDef.Create("stub.copy_button_text", "Copy Link", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.copy_button_text", "Скопировать ссылку", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Temporary label text shown on the copy button after the URL is copied.
     /// </summary>
     public static readonly CVarDef<string> CopiedButtonText =
-        CVarDef.Create("stub.copied_button_text", "Copied!", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.copied_button_text", "Скопировано!", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Controls whether the optional Disconnect button is shown on the stub screen.
@@ -70,7 +81,7 @@ public sealed class StubCCVars
     /// Label text for the optional Disconnect button.
     /// </summary>
     public static readonly CVarDef<string> DisconnectButtonText =
-        CVarDef.Create("stub.disconnect_button_text", "Disconnect", CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("stub.disconnect_button_text", "Отключиться", CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// Subtle footer hint rendered below the action buttons.
@@ -78,6 +89,6 @@ public sealed class StubCCVars
     public static readonly CVarDef<string> FooterText =
         CVarDef.Create(
             "stub.footer_text",
-            "Keep this window open or check Discord for the latest updates.",
+            "Нажмите на ссылку или кнопку ниже, чтобы открыть Discord в браузере.",
             CVar.SERVER | CVar.REPLICATED);
 }
